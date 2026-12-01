@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#211d19">
+<title>姆姆的小房間</title>
+<link rel="stylesheet" href="room.css">
+</head>
+<body>
+<main class="layout">
+  <aside class="story">
+    <div class="brand"><span class="spark">✦</span> 黃昏的小房間</div>
+    <div class="intro">
+      <p class="eyebrow">給永遠被愛的妳</p>
+      <h1><span id="name">姆姆</span><br>的小房間</h1>
+      <p class="welcome" id="welcome">姆姆在這裡過得很好。</p>
+      <p class="sub" id="welcomeDetail">陽光還暖著，她正慢慢朝你走來。</p>
+      <div class="memorial">
+        <img src="assets/mumu.jpg" id="portrait" alt="姆姆的照片" width="55" height="55">
+        <div><strong id="tagName">姆姆</strong><span id="dates">約 11 歲 · 2026 年 11 月 30 日</span></div>
+        <span class="smallheart" aria-hidden="true">♡</span>
+      </div>
+    </div>
+    <div class="guide"><span class="desktop"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 或方向鍵移動<br>拖曳轉動視角 · 點地板走過去</span><span class="mobile">搖桿或點地板移動 · 拖曳轉動視角</span></div>
+  </aside>
+  <section class="room" aria-label="可互動的 3D 小房間">
+    <div id="stage"></div>
+    <div class="toolbar"><button id="view" type="button">切換第一人稱</button><button id="sound" type="button" aria-pressed="false">♫ 聲音關閉</button></div>
+    <div id="bubble" hidden aria-hidden="true"></div>
+    <div class="error" id="error" role="alert" hidden></div>
+    <div id="joystick" aria-hidden="true"><i></i></div>
+    <div class="dock">
+      <p id="status" role="status" aria-live="polite">正在打開姆姆的小房間…</p>
+      <div class="actions" id="actions" hidden>
+        <button type="button" data-action="pet">♡　摸摸</button>
+        <button type="button" data-action="feed">餵零食</button>
+        <button type="button" data-action="call">叫她名字</button>
+        <button type="button" data-action="roll">翻肚肚</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="assets/three.min.js"></script>
+<script src="assets/portrait.js"></script>
+<script src="pet.config.js"></script>
+<script src="world.js"></script>
+<script src="cat.js"></script>
+<script src="room.js"></script>
+</body>
+</html>
+
