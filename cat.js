@@ -87,10 +87,10 @@
     });
     const root=group(scene,-1.7,0,-1.07);
     const rig=group(root,0,.57,0);
-    mesh(rig,bodyGeo,bodyFur,0,.0,-.16,.48,.405,.66);
+    const torso=mesh(rig,bodyGeo,bodyFur,0,.0,-.16,.48,.405,.66);
     ball(rig,c.white,0,-.03,.33,.333,.377,.263);
     const head=group(rig,0,.255,.42);
-    mesh(head,headGeo,fur,0,.025,.028,.364,.305,.324);
+    const face=mesh(head,headGeo,fur,0,.025,.028,.364,.305,.324);
     const earShape=new T.Shape();
     earShape.moveTo(-.11,0);earShape.quadraticCurveTo(-.096,.23,-.003,.295);
     earShape.quadraticCurveTo(.046,.304,.127,.0);earShape.closePath();
@@ -174,7 +174,9 @@
       for(const eye of eyes)eye.scale.y=T.MathUtils.lerp(eye.scale.y,slit,Math.min(1,dt*22));
       for(const pupil of pupils)pupil.scale.x=.034*(happy?1.15:1);
     }
+    if(pet.id==="mumu")window.applyMumuPhotoCoat?.(root,[torso,face]);
     return {root,head,animate};
   }
   window.makeMemorialCat=make;
 })();
+
