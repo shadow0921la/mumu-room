@@ -143,7 +143,7 @@
   stick.addEventListener("pointermove",e=>{if(e.pointerId===stickId)joystick(e);});
   stick.addEventListener("lostpointercapture",()=>{stickId=null;joy.set(0,0);handle.style.transform="";});
   addEventListener("keydown",e=>{
-    if(!motor.has(e.code)||e.ctrlKey||e.altKey||e.metaKey||e.target.matches("button,input,textarea"))return;
+    if(!motor.has(e.code)||e.ctrlKey||e.altKey||e.metaKey||e.target.matches("button,input,textarea,select,summary"))return;
     e.preventDefault();keys.add(e.code);
   });
   addEventListener("keyup",e=>keys.delete(e.code));
@@ -267,9 +267,15 @@
   });
 
   const personality=pet.personality, spots=world.spots;
-  const schedule=["loaf","bowl","stretch","nap","roll","house"];
-  const restDuration={loaf:7,stretch:2.3,nap:8,roll:6,house:10};
-  const destination={loaf:spots.sun,nap:spots.nap,roll:spots.mat,house:spots.door,bowl:spots.bowl};
+  const schedule=["loaf","cabinet","play","sofa","bowl","stretch","nap","roll","house"];
+  const restDuration={loaf:7,stretch:2.3,nap:8,roll:6,house:10,play:2.6};
+  const perches={
+    sofa:{floor:spots.sofaFloor,seat:spots.sofaSeat,restHeading:[0,1]},
+    cabinet:{floor:spots.cabinetFloor,seat:spots.cabinetTop,restHeading:[-1,-.12]}
+  };
+  const householdActions={feed:"bowl",roll:"roll",sofa:"sofa",cabinet:"cabinet",play:"play"};
+  const destination={loaf:spots.sun,nap:spots.nap,roll:spots.roll,house:spots.door,bowl:spots.bowl,sofa:spots.sofaFloor,cabinet:spots.cabinetFloor};
+  const toyTarget=v(), toyHome=world.toyHome;
   const root=cat.root, rootPos=root.position;
   const projected=v(), toPlayer=v(), catMove=v();
   let time=0, prev=performance.now(), state="welcome", since=0, idleCycle=0, nextRest=5.2;
@@ -325,21 +331,62 @@
       world.treats.visible=true;say(storyLine.feed,3.4);showBubble("♪",1.15);
     }
     if(type==="roll"&&fromPlayer)say(storyLine.rollWalk,3.4);
+    if(perches[type]&&fromPlayer)say(storyLine[type+"Walk"],3.4);
+    if(type==="play"){
+      const side=world.toy.position.x-toyHome.x>.20?-1:1;
+      ritual.toyFrom=world.toy.position.x;
+      ritual.toyTo=toyHome.x+(side>0?.59:0);
+      toyTarget.copy(spots.play);
+      toyTarget.x=ritual.toyFrom-side*(toyHome.x-spots.play.x);
+      toyTarget.z+=side*.19;
+    }
   }
   function endRitual(){
     ritual=null;nextRest=time+7.5;cancelTrip();switchState("idle");
   }
+  function handlePerch(dt){
+    const {phase,type}=ritual, {floor,seat,restHeading}=perches[type];
+    if(phase==="prepareUp"||phase==="prepareDown"){
+      const up=phase==="prepareUp";
+      const direction=up?1:-1;
+      turn((seat.x-floor.x)*direction,(seat.z-floor.z)*direction,dt);
+      if(time-since>(up?.34:.48)){
+        ritual.phase=up?"jumpUp":"jumpDown";switchState(up?"jumpUp":"jumpDown");
+      }
+      return false;
+    }
+    if(phase==="jumpUp"||phase==="jumpDown"){
+      const up=phase==="jumpUp", t=clamp((time-since)/(up?.71:.63),0,1);
+      rootPos.lerpVectors(up?floor:seat,up?seat:floor,t);
+      rootPos.y+=(up?.38:.31)*4*t*(1-t);
+      if(t===1){
+        if(up){ritual.phase="perchRest";switchState("loaf");say(storyLine[type],4);}
+        else{ritual.phase="landing";switchState("crouch");}
+      }
+      return false;
+    }
+    if(phase==="perchRest"){
+      turn(...restHeading,dt);
+      if(time-since>5.7){ritual.phase="prepareDown";switchState("crouch");}
+    }else if(time-since>.22){
+      say(storyLine.sofaDown);
+      endRitual();
+    }
+    return false;
+  }
   function handleRitual(dt,speed){
     const {type,phase,fromPlayer}=ritual;
+    if(perches[type]&&phase!=="travel")return handlePerch(dt);
     if(phase==="travel"){
       if(type==="stretch"){switchState(type);ritual.phase="rest";say(storyLine.stretch);return false;}
       switchState("walk");
-      if(travel(type,destination[type],type==="bowl"&&fromPlayer?speed*1.55:speed,dt)){
+      if(travel(type,type==="play"?toyTarget:destination[type],type==="bowl"&&fromPlayer?speed*1.55:speed,dt)){
         cancelTrip();
         if(type==="house"){ritual.phase="enter";outsideHouse=false;}
+        else if(perches[type]){ritual.phase="prepareUp";switchState("crouch");}
         else{
           switchState(type==="bowl"?fromPlayer?"eat":"bowl":type);ritual.phase="rest";
-          if(type!=="bowl")say(storyLine[type],3.1);
+          if(type!=="bowl"&&type!=="play")say(storyLine[type],3.1);
           if(type==="roll"&&fromPlayer)showBubble("♡",1.8);
         }
         return false;
@@ -363,6 +410,15 @@
       return true;
     }
     if(type==="bowl"||type==="house")turn(0,1,dt);
+    if(type==="play"){
+      const age=time-since, progress=clamp((age-.55)/1.2,0,1);
+      turn(ritual.toyTo-ritual.toyFrom,0,dt);
+      if(age>=.55&&!ritual.tapped){ritual.tapped=true;say(storyLine.play);showBubble("♪",1.2);}
+      const oldX=world.toy.position.x;
+      world.toy.position.x=T.MathUtils.lerp(ritual.toyFrom,ritual.toyTo,1-(1-progress)**3);
+      world.toy.rotation.z-=(world.toy.position.x-oldX)/.102;
+      world.toyShadow.position.x=world.toy.position.x;
+    }
     if(type==="loaf"||type==="nap"||(type==="roll"&&time-since<.5))turn(player.x-rootPos.x,player.z-rootPos.z,dt);
     if(time-since>(type==="bowl"?(fromPlayer?3.1:2.1):restDuration[type])){
       if(type==="bowl"&&fromPlayer){world.treats.visible=false;say(storyLine.eat);showBubble("♡",1.35);}
@@ -375,16 +431,15 @@
     const distance=Math.hypot(player.x-rootPos.x,player.z-rootPos.z);
     if(distance>2.07)return;
     if(action==="feed"&&!personality.lovesTreats)return;
-    if(ritual?.fromPlayer)return;
+    if(ritual?.fromPlayer||(perches[ritual?.type]&&ritual.phase!=="travel"))return;
+    const requested=householdActions[action];
     if(ritual?.type==="house"&&!outsideHouse){
       if(action==="call"){ritual.phase="exit";cancelTrip();say(storyLine.call);showBubble("♪",1.2);}
-      if(action==="feed"){ritual.phase="exit";ritual.next={type:"bowl",fromPlayer:true};cancelTrip();say(storyLine.feed);}
-      if(action==="roll"){ritual.phase="exit";ritual.next={type:"roll",fromPlayer:true};cancelTrip();say(storyLine.rollWalk);}
+      if(requested){ritual.phase="exit";ritual.next={type:requested,fromPlayer:true};cancelTrip();}
       return;
     }
     ritual=null;cancelTrip();nextRest=time+8.5;outsideHouse=true;
-    if(action==="feed")startRitual("bowl",true);
-    if(action==="roll")startRitual("roll",true);
+    if(requested)startRitual(requested,true);
     if(action==="pet"){switchState("pet");since=time;say(storyLine.pet);showBubble("♥",1.7);purr();}
     if(action==="call"){switchState("call");since=time;say(storyLine.call);showBubble("♪",1.2);}
   }
@@ -435,11 +490,12 @@
     const cheerPose=cheering&&(state==="idle"||state==="bump")&&!reduced;
     cat.animate(cheerPose?"bump":state,cheerPose?cheerAge%1.48:time-since,time,dt,moving);
     const sleeping=state==="house";
-    world.catShadow.visible=!sleeping;
+    const perch=perches[ritual?.type], perched=perch&&ritual.phase==="perchRest";
+    world.catShadow.visible=!sleeping&&(perched||rootPos.y<.15);
     world.catShadow.position.x=rootPos.x;world.catShadow.position.z=rootPos.z;
-    world.catShadow.position.y=Math.abs(rootPos.x-spots.mat.x)<1&&Math.abs(rootPos.z-spots.mat.z)<.6?.097:.035;
+    world.catShadow.position.y=perched?perch.seat.y+.008:.035;
     actions.hidden=distance>2.07;
-    const busy=Boolean(ritual?.fromPlayer);
+    const busy=Boolean(ritual?.fromPlayer||(perch&&ritual.phase!=="travel"));
     for(const button of actions.children)button.disabled=busy||(!outsideHouse&&button.dataset.action==="pet");
     const label=time<noticeUntil?notice:distance<=2.07?storyLine.near:storyLine.far;
     if(lastStatus!==label){status.textContent=label;lastStatus=label;}
@@ -470,6 +526,8 @@
     rootPos.y-=hop;
   });
 })();
+
+
 
 
 

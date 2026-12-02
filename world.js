@@ -162,18 +162,52 @@
     box(house,"#c2aba0",0,.151,.02,1.29,.19,1.21,true);
     box(house,"#e4cbb4",0,.237,.16,1.16,.07,.92,true);
 
-    const honey=texture(256,160,(ctx,w,h)=>{
-      ctx.fillStyle="#242327";ctx.fillRect(0,0,w,h);
-      for(let row=-1;row<14;row++)for(let col=-1;col<16;col++){
-        const x=col*17+row%2*8.5, y=row*13;
-        ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3+Math.PI/6;ctx.lineTo(x+8*Math.cos(a),y+8*Math.sin(a));}
-        ctx.closePath();ctx.fillStyle="#1a191b";ctx.fill();ctx.strokeStyle="#58535a";ctx.lineWidth=1.5;ctx.stroke();
+    const corrugation=texture(256,128,(ctx,w,h)=>{
+      ctx.fillStyle="#b88758";ctx.fillRect(0,0,w,h);
+      ctx.lineWidth=1.7;
+      for(let y=3;y<h;y+=6){
+        ctx.strokeStyle=y%12===3?"#68492f":"#e2b37e";ctx.beginPath();ctx.moveTo(0,y);
+        for(let x=4;x<=w;x+=4)ctx.lineTo(x,y+Math.sin(x*.55+y*.25)*.8);
+        ctx.stroke();
       }
     });
-    const matX=2.65,matZ=.14;
-    shade(matX,matZ,2.4,1.63,.029);
-    box(g,"#383337",matX,.051,matZ,1.91,.075,1.33,true);
-    const honeyTop=mesh(g,new T.PlaneGeometry(1.76,1.18),fabric(honey),matX,.092,matZ);honeyTop.rotation.x=-Math.PI/2;
+    const scratchX=2.68,scratchZ=-.05;
+    shade(scratchX,scratchZ,2.15,1.06,.029);
+    box(g,"#9a674b",scratchX,.055,scratchZ,1.64,.11,.81,true);
+    const scratchTop=mesh(g,new T.PlaneGeometry(1.49,.67),fabric(corrugation),scratchX,.113,scratchZ);
+    scratchTop.rotation.x=-Math.PI/2;
+    const toyHome=new T.Vector3(2.62,.105,.96), toy=group(g,...toyHome.toArray());
+    ball(toy,"#bd695a",0,0,0,.102,.102,.102);
+    const toyBand=mesh(toy,new T.TorusGeometry(.097,.009,7,28),"#f2ce98",0,0,0);
+    toyBand.rotation.x=.95;
+    const toyShadow=shade(toyHome.x,toyHome.z,.34,.32,.031);
+
+    const tableX=-.76,tableZ=.73;
+    const tableWood=texture(256,256,(ctx,w,h)=>{
+      const grain=seed(52), tone=ctx.createLinearGradient(0,0,w,h);
+      tone.addColorStop(0,"#ae754c");tone.addColorStop(.5,"#cb996b");tone.addColorStop(1,"#b38258");
+      ctx.fillStyle=tone;ctx.fillRect(0,0,w,h);
+      for(let i=0;i<130;i++){
+        const y=grain()*h;ctx.strokeStyle=i%3?"#6e432820":"#edc69855";
+        ctx.beginPath();ctx.moveTo(0,y);ctx.bezierCurveTo(w*.25,y+4,w*.62,y-5,w,y+1);ctx.stroke();
+      }
+    });
+    shade(tableX,tableZ,2.10,1.39,.030);
+    mesh(g,new T.CylinderGeometry(1,1,.12,48),fabric(tableWood),tableX,.61,tableZ,.92,1,.56);
+    mesh(g,new T.CylinderGeometry(1,1,.06,48),"#a97250",tableX,.543,tableZ,.87,1,.51);
+    for(const dx of [-.52,.52])for(const dz of [-.27,.27]){
+      const leg=box(g,"#9b6a4f",tableX+dx,.278,tableZ+dz,.102,.54,.102,true);
+      leg.rotation.z=Math.sign(dx)*.13;leg.rotation.x=-Math.sign(dz)*.10;
+    }
+    const cabinetX=-.60,cabinetZ=-3.10;
+    shade(cabinetX,cabinetZ,1.95,.96);
+    for(const dx of [-.59,.59])for(const dz of [-.25,.25])box(g,"#795748",cabinetX+dx,.054,cabinetZ+dz,.11,.11,.11,true);
+    box(g,"#9f7459",cabinetX,.37,cabinetZ,1.52,.57,.72,true);
+    box(g,"#bb8c65",cabinetX,.67,cabinetZ,1.65,.09,.80,true);
+    for(const dx of [-.365,.365]){
+      box(g,"#bd946f",cabinetX+dx,.365,cabinetZ+.365,.685,.49,.041,true);
+      box(g,"#8a5740",cabinetX+dx+(dx<0?.20:-.20),.375,cabinetZ+.398,.075,.036,.044,true);
+    }
     const bowl=group(g,2.92,0,2.1);
     shade(2.92,2.1,1.0,.78);
     const bowlGeo=new T.LatheGeometry([[.0,.043],[.23,.043],[.29,.065],[.32,.16],[.32,.192],[.29,.197],[.267,.171],[.236,.089],[0,.083]].map(p=>new T.Vector2(...p)),32);
@@ -217,11 +251,15 @@
     mesh(lamp,new T.CylinderGeometry(.21,.40,.41,24,1,true),lampshade,0,1.84,0);
     const lampLight=new T.PointLight("#ffc18a",12,5,2);lampLight.position.set(0,1.72,.16);lamp.add(lampLight);
     return {
-      floor,treats,catShadow:shade(0,0,1.52,1.18,.097),
-      obstacles:[[-3.99,-2.13,-2.39,1.1],[2.04,3.67,-3.32,-1.79],[1.20,1.96,-3.32,-2.55],[2.57,3.27,1.75,2.45]],
-      spots:{mat:new T.Vector3(matX,0,matZ), house:new T.Vector3(2.85,.15,-2.48),
+      floor,treats,toy,toyHome,toyShadow,catShadow:shade(0,0,1.52,1.18,.097),
+      obstacles:[[-3.99,-2.13,-2.39,1.1],[2.04,3.67,-3.32,-1.79],[1.20,1.96,-3.32,-2.55],[2.57,3.27,1.75,2.45],
+        [tableX-.92,tableX+.92,tableZ-.56,tableZ+.56],[cabinetX-.825,cabinetX+.825,cabinetZ-.40,cabinetZ+.40],
+        [scratchX-.82,scratchX+.82,scratchZ-.405,scratchZ+.405]],
+      spots:{roll:new T.Vector3(1.25,0,-.05), play:new T.Vector3(2.08,0,.96), house:new T.Vector3(2.85,.15,-2.48),
         door:new T.Vector3(2.85,0,-1.44), sun:new T.Vector3(.26,0,-1.86),
-        nap:new T.Vector3(-1.06,0,-.68), bowl:new T.Vector3(2.92,0,1.61)}
+        nap:new T.Vector3(-1.06,0,-.68), bowl:new T.Vector3(2.92,0,1.61),
+        sofaFloor:new T.Vector3(-1.94,0,-.67), sofaSeat:new T.Vector3(-2.94,.755,-.67),
+        cabinetFloor:new T.Vector3(cabinetX,0,-2.47),cabinetTop:new T.Vector3(cabinetX,.715,cabinetZ+.03)}
     };
   }
   window.Room3D={mesh,box,ball,group,texture,seed,build,mat};
