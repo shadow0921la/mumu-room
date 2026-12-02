@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#211d19">
 <title>姆姆的小房間</title>
 <link rel="stylesheet" href="room.css">
-<link rel="stylesheet" href="messages.css">
+<link rel="stylesheet" href="messages.css?v=dandan">
 </head>
 <body>
 <main class="layout">
@@ -22,6 +22,16 @@
         <div><strong id="tagName">姆姆</strong><span id="dates">2015/07～2026/11</span></div>
         <span class="smallheart" aria-hidden="true">♡</span>
       </div>
+      <details id="dandanPanel" class="dandan-panel">
+        <summary><span aria-hidden="true">●</span> 和蛋蛋玩</summary>
+        <div class="dandan-actions" role="group" aria-label="蛋蛋的互動">
+          <button type="button" data-dandan="bump">叫蛋蛋過來</button>
+          <button type="button" data-dandan="rollToy">翻肚玩玩具</button>
+          <button type="button" data-dandan="chew">給蛋蛋咬咬</button>
+          <button type="button" data-dandan="eat">餵蛋蛋零食</button>
+        </div>
+        <p id="dandanStatus" role="status">蛋蛋也在這裡陪著姆姆。</p>
+      </details>
     </div>
     <details class="guide"><summary>操控說明</summary><div class="guide-content"><span class="desktop"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 或方向鍵移動<br>拖曳轉動視角 · 點地板走過去</span><span class="mobile">搖桿或點地板移動 · 拖曳轉動視角</span></div></details>
   </aside>
@@ -30,6 +40,7 @@
     <div id="messages" class="room-message-layer" aria-hidden="true"></div>
     <div class="toolbar"><button id="view" type="button">切換第一人稱</button><button id="sound" type="button" aria-pressed="false">♫ 聲音關閉</button></div>
     <div id="bubble" hidden aria-hidden="true"></div>
+    <div id="dandanBubble" hidden aria-hidden="true"></div>
     <div class="error" id="error" role="alert" hidden></div>
     <div id="joystick" aria-hidden="true"><i></i></div>
     <div class="dock">
@@ -46,9 +57,9 @@
     </div>
   </section>
   <form class="room-message-form" id="messageForm">
-    <label for="roomMessage">留一句話給姆姆</label>
+    <label for="roomMessage">留一句話給姆姆和蛋蛋</label>
     <div class="room-message-field">
-      <input type="text" id="roomMessage" maxlength="160" dir="auto" placeholder="想對姆姆說什麼？">
+      <input type="text" id="roomMessage" maxlength="160" dir="auto" placeholder="想對姆姆或蛋蛋說什麼？">
       <button type="submit">送出彈幕</button>
     </div>
     <small>可用任何語言。彈幕只會在你目前的頁面出現。</small>
@@ -60,11 +71,13 @@
 <script src="pet.config.js?v=furniture"></script>
 <script src="world.js?v=furniture"></script>
 <script src="photo-coat.js"></script>
-<script src="cat.js?v=furniture"></script>
-<script src="room.js?v=dates-201507"></script>
+<script src="cat.js?v=dandan"></script>
+<script src="companion.js"></script>
+<script src="room.js?v=dandan"></script>
 <script src="messages.js"></script>
 </body>
 </html>
+
 
 
 

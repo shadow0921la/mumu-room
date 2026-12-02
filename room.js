@@ -510,6 +510,7 @@
       bubble.style.top=(.5-projected.y*.5)*height+"px";
     }
   }
+  const companion=window.makeDandanCompanion?.({scene,player,other:cat.root,route,allowed,camera,stage,purr});
   cameraUpdate(1);
   renderer.setAnimationLoop(now=>{
     const delta=now-prev;prev=now;
@@ -520,7 +521,7 @@
         resolution=Math.max(.86,resolution*.82);resize();
       }
     }
-    movePlayer(dt);cameraUpdate(dt);updateCat(dt);updateBubble();updateDust(reduced?0:time);
+    movePlayer(dt);cameraUpdate(dt);updateCat(dt);companion?.update(time,dt);updateBubble();updateDust(reduced?0:time);
     rootPos.y+=hop;
     renderer.render(scene,camera);
     rootPos.y-=hop;

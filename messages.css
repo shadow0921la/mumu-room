@@ -8,3 +8,9 @@
 #dates{white-space:nowrap}
 @media(max-width:740px){.room-message-form{padding-bottom:max(14px,env(safe-area-inset-bottom))}.room-message-layer{top:65px}#dates{white-space:normal;max-width:none}.guide summary{display:grid;place-items:center}.memorial div span{max-width:none}.memorial{max-width:125px}}
 @media(prefers-reduced-motion:reduce){.room-message{animation:none;left:50%;transform:translateX(-50%);top:calc(4px + var(--lane)*37px)}}
+.dandan-panel{margin-top:14px;color:var(--muted);font-size:.875rem;grid-column:1/-1}
+.dandan-panel summary{display:block;width:max-content;padding:6px 12px;min-height:38px;border:1px solid var(--border);border-radius:100px;background:#372923;color:var(--cream);cursor:pointer}
+.dandan-panel summary::-webkit-details-marker{display:none}.dandan-panel summary span{color:#efaf70;margin-right:4px}
+.dandan-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.dandan-actions button{font-size:.78rem;min-height:34px;padding:5px 9px}.dandan-panel p{margin:7px 0 0;line-height:1.45}
+#dandanBubble{position:absolute;z-index:1;pointer-events:none;transform:translate(-50%,-100%);border-radius:30px;background:#f8dab5;color:#76423a;padding:5px 12px;white-space:nowrap;font-weight:700;box-shadow:0 4px 15px #34201950}
+@media(max-width:740px){.dandan-panel{margin-top:4px}.dandan-panel summary{min-height:34px}.dandan-actions button{flex:1}}

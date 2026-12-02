@@ -73,7 +73,8 @@
     });
   }
   function make(scene,pet) {
-    const c=pet.coat, base=new T.Color(c.tabby), stripe=new T.Color(c.stripe), white=new T.Color(c.white), patch=new T.Color(c.patch);
+    const c=pet.coat, ginger=c.ginger===true;
+    const base=new T.Color(c.tabby), stripe=new T.Color(c.stripe), white=new T.Color(c.white), patch=new T.Color(c.patch);
     const fur=new T.MeshStandardMaterial({vertexColors:true,roughness:.95});
     const mixed=(a,b,t)=>a.clone().lerp(b,t);
     const bodyGeo=new T.SphereGeometry(1,40,28);
@@ -83,13 +84,14 @@
       const cheek=ease(.34,.82,Math.cos(y*20+z*4))*ease(.38,.68,Math.abs(x))*(1-ease(.03,.38,y));
       const blaze=ease(.08,.19,.27-Math.abs(x+.032*Math.sin(y*12))) * ease(.14,.54,z) * (1-ease(.39,.76,y));
       const jaw=ease(.05,.38,-y+ease(.04,.72,z)*.17);
-      return mixed(mixed(base,stripe,Math.max(lines*ease(-.20,.37,y)*.83,cheek*.78)),white,Math.max(jaw,blaze));
+      return mixed(mixed(base,stripe,Math.max(lines*ease(-.20,.37,y)*.83,cheek*.78)),white,ginger?jaw*.7:Math.max(jaw,blaze));
     });
     const root=group(scene,-1.7,0,-1.07);
     const rig=group(root,0,.57,0);
     const torso=mesh(rig,bodyGeo,bodyFur,0,.0,-.16,.48,.405,.66);
-    ball(rig,c.white,0,-.03,.33,.333,.377,.263);
+    ball(rig,ginger?c.chest:c.white,0,-.03,.33,.333,.377,.263);
     const head=group(rig,0,.255,.42);
+    if(ginger)head.scale.set(.94,1.025,1.025);
     const face=mesh(head,headGeo,fur,0,.025,.028,.364,.305,.324);
     const earShape=new T.Shape();
     earShape.moveTo(-.11,0);earShape.quadraticCurveTo(-.096,.23,-.003,.295);
@@ -99,6 +101,7 @@
     const eyes=[], pupils=[];
     for(const side of [-1,1]){
       const ear=group(head,side*.238,.208,.022);ear.rotation.y=side*.26;ear.rotation.z=-side*.28;
+      if(ginger){ear.scale.y=1.18;ear.rotation.z=-side*.34;}
       mesh(ear,earGeo,c.tabby,0,0,-.058);
       mesh(ear,inner,c.ear,0,.01,.046,.72,.74,1);
       const eye=group(head,side*.153,.065,.302);eye.rotation.y=side*.25;eye.rotation.z=side*.10;
@@ -123,8 +126,8 @@
     const legs=[];
     for(const front of [true,false])for(const side of [-1,1]){
       const leg=group(rig,side*(front?.226:.294),-.20,front?.321:-.52);
-      ball(leg,front?c.white:c.tabby,0,-.10,0,front?.115:.142,.183,.135);
-      ball(leg,c.white,0,-.27,.036,.12,.092,.146);
+      ball(leg,front&&!ginger?c.white:c.tabby,0,-.10,0,front?.115:.142,.183,.135);
+      ball(leg,ginger?c.paw:c.white,0,-.27,.036,.12,.092,.146);
       legs.push({leg,front,side});
     }
     const tail=group(rig,0,.045,-.69);
@@ -145,8 +148,9 @@
     const clamp=T.MathUtils.clamp;
     function animate(state,elapsed,t,dt,moving) {
       const blend=1-Math.exp(-7*dt), wave=Math.sin(t*10.8);
-      const down=["nap","roll","loaf","house"].includes(state);
-      const roll=state==="roll", eat=state==="eat", happy=state==="pet"||state==="bump", inside=state==="house";
+      const down=["nap","roll","rollToy","loaf","house"].includes(state);
+      const roll=state==="roll"||state==="rollToy", eat=state==="eat", happy=state==="pet"||state==="bump", inside=state==="house";
+      const chewing=state==="chew";
       const crouching=state==="crouch", airborne=state==="jumpUp"||state==="jumpDown";
       const playing=state==="play";
       const swipe=playing?Math.sin(Math.PI*clamp((elapsed-.18)/.68,0,1)):0;
@@ -163,13 +167,13 @@
       rig.scale.z=T.MathUtils.lerp(rig.scale.z,1+stretch*.13+(airborne?.1:crouching?-.06:0),blend);
       head.position.y=T.MathUtils.lerp(head.position.y,eat?-.06:down?.123:.255,blend);
       head.position.z=T.MathUtils.lerp(head.position.z,.42+bump*.18+stretch*.09,blend);
-      head.rotation.x=T.MathUtils.lerp(head.rotation.x,eat?.50+Math.sin(t*13)*.11:playing?.32:down?.108:happy?-.13:0,blend);
+      head.rotation.x=T.MathUtils.lerp(head.rotation.x,chewing?.25+Math.sin(elapsed*17)*.13:eat?.50+Math.sin(t*13)*.11:playing?.32:down?.108:happy?-.13:0,blend);
       head.rotation.z=T.MathUtils.lerp(head.rotation.z,happy?Math.sin(elapsed*3)*.19:roll?.26:state==="call"?.23:0,blend);
       tail.rotation.x=T.MathUtils.lerp(tail.rotation.x,down?(inside?-.82:-.72):eat?.15:0,blend);
       tail.rotation.y=T.MathUtils.lerp(tail.rotation.y,Math.sin(t*(happy?5.2:2.15))*(down?.12:.27),blend);
       for(const {leg,front,side} of legs){
         const stride=moving?wave*.50*side*(front?1:-1):0;
-        const curl=rollOver*((front?-.42:.24)+Math.sin(t*3+side)*.17);
+        const curl=rollOver*((front?-.42:.24)+Math.sin(t*(state==="rollToy"?6:3)+side)*.22);
         const jumpLeg=airborne?(front?-.66:.53):crouching?(front?-.72:.53):stretch*(front?-1.18:.31);
         const tap=front&&side===1?-swipe*1.14:0;
         leg.rotation.x=T.MathUtils.lerp(leg.rotation.x,stride+(roll?curl:down?(front?-.93:.74):jumpLeg)+tap,blend);
@@ -182,7 +186,7 @@
       for(const pupil of pupils)pupil.scale.x=.034*(happy?1.15:1);
     }
     if(pet.id==="mumu")window.applyMumuPhotoCoat?.(root,[torso,face]);
-    return {root,head,animate};
+    return {root,rig,head,animate};
   }
   window.makeMemorialCat=make;
 })();
