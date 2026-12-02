@@ -13,7 +13,7 @@
   const greeting=visited?storyLine.returning:storyLine.first;
   document.title=pet.name+"的小房間";
   byId("name").textContent=byId("tagName").textContent=pet.name;
-  byId("dates").textContent=pet.id==="mumu"?pet.ageYears+" 歲 · 2016/09～2026/11":"約 "+pet.ageYears+" 歲 · "+date;
+  byId("dates").textContent=pet.id==="mumu"?"2015/07～2026/11":"約 "+pet.ageYears+" 歲 · "+date;
   byId("welcome").textContent=greeting[0];byId("welcomeDetail").textContent=greeting[1];
   byId("portrait").src=pet.portrait;byId("portrait").alt=pet.name+"的照片";
   function fail(message){
@@ -526,6 +526,7 @@
     rootPos.y-=hop;
   });
 })();
+
 
 
 
