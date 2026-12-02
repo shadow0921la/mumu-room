@@ -87,6 +87,7 @@
       return mixed(mixed(base,stripe,Math.max(lines*ease(-.20,.37,y)*.83,cheek*.78)),white,ginger?jaw*.7:Math.max(jaw,blaze));
     });
     const root=group(scene,-1.7,0,-1.07);
+    root.scale.setScalar(pet.scale??(pet.id==="mumu"?.85:1));
     const rig=group(root,0,.57,0);
     const torso=mesh(rig,bodyGeo,bodyFur,0,.0,-.16,.48,.405,.66);
     ball(rig,ginger?c.chest:c.white,0,-.03,.33,.333,.377,.263);
@@ -131,10 +132,25 @@
       legs.push({leg,front,side});
     }
     const tail=group(rig,0,.045,-.69);
-    const tailCurve=new T.CatmullRomCurve3([
+    const smoothTail=new T.CatmullRomCurve3([
       new T.Vector3(0,0,0),new T.Vector3(0,.07,-.25),new T.Vector3(-.10,.23,-.50),
       new T.Vector3(-.12,.47,-.69),new T.Vector3(-.035,.68,-.74),new T.Vector3(.10,.77,-.70)
     ]);
+    let tailCurve=smoothTail;
+    if(pet.tailKinkDegrees){
+      const midpoint=smoothTail.getPointAt(.5);
+      const axis=smoothTail.getTangentAt(.5).cross(new T.Vector3(1,0,0)).normalize();
+      const angle=T.MathUtils.degToRad(pet.tailKinkDegrees);
+      tailCurve=new class extends T.Curve {
+        getPoint(u,target=new T.Vector3()){
+          smoothTail.getPointAt(u,target);
+          if(u>.5)target.sub(midpoint).applyAxisAngle(axis,angle).add(midpoint);
+          return target;
+        }
+        getPointAt(u,target){return this.getPoint(u,target);}
+        getTangentAt(u,target){return this.getTangent(u,target);}
+      }();
+    }
     const tailGeo=new T.TubeGeometry(tailCurve,30,.088,9,false);
     const tailColors=[], tailUV=tailGeo.attributes.uv;
     for(let i=0;i<tailUV.count;i++){
@@ -144,7 +160,8 @@
     }
     tailGeo.setAttribute("color",new T.Float32BufferAttribute(tailColors,3));
     mesh(tail,tailGeo,fur,0,0,0);
-    ball(tail,c.stripe,.10,.77,-.70,.088,.087,.089);
+    const tailTip=tailCurve.getPointAt(1);
+    ball(tail,c.stripe,tailTip.x,tailTip.y,tailTip.z,.088,.087,.089);
     const clamp=T.MathUtils.clamp;
     function animate(state,elapsed,t,dt,moving) {
       const blend=1-Math.exp(-7*dt), wave=Math.sin(t*10.8);

@@ -1,7 +1,7 @@
 (() => {
   const T=THREE;
   const profile={
-    id:"dandan", name:"蛋蛋",
+    id:"dandan", name:"蛋蛋", scale:.92*.85, tailKinkDegrees:30,
     coat:{ginger:true,tabby:"#c48647",stripe:"#986032",patch:"#b2743e",white:"#efd6ad",chest:"#dba774",paw:"#d9ad7d",eye:"#91904d",nose:"#bc7764",ear:"#cc9281"},
     speed:1.55,
     lines:{
@@ -14,7 +14,6 @@
   window.makeDandanCompanion=({scene,player,other,route,allowed,camera,stage,purr})=>{
     const cat=makeMemorialCat(scene,profile), root=cat.root;
     root.position.set(1.34,0,-.88);
-    root.scale.setScalar(.92);
     const panel=document.getElementById("dandanPanel"), status=document.getElementById("dandanStatus");
     const bubble=document.getElementById("dandanBubble");
     const toyHome=V(1.78,.10,2.94), toy=group(scene,...toyHome.toArray());
