@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#211d19">
 <title>姆姆的小房間</title>
 <link rel="stylesheet" href="room.css">
+<link rel="stylesheet" href="messages.css">
 </head>
 <body>
 <main class="layout">
@@ -18,14 +19,15 @@
       <p class="sub" id="welcomeDetail">陽光還暖著，她正慢慢朝你走來。</p>
       <div class="memorial">
         <img src="assets/mumu.jpg" id="portrait" alt="姆姆的照片" width="55" height="55">
-        <div><strong id="tagName">姆姆</strong><span id="dates">約 11 歲 · 2026 年 11 月 30 日</span></div>
+        <div><strong id="tagName">姆姆</strong><span id="dates">11 歲 · 2016/09～2026/11</span></div>
         <span class="smallheart" aria-hidden="true">♡</span>
       </div>
     </div>
-    <div class="guide"><span class="desktop"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 或方向鍵移動<br>拖曳轉動視角 · 點地板走過去</span><span class="mobile">搖桿或點地板移動 · 拖曳轉動視角</span></div>
+    <details class="guide"><summary>操控說明</summary><div class="guide-content"><span class="desktop"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> 或方向鍵移動<br>拖曳轉動視角 · 點地板走過去</span><span class="mobile">搖桿或點地板移動 · 拖曳轉動視角</span></div></details>
   </aside>
   <section class="room" aria-label="可互動的 3D 小房間">
     <div id="stage"></div>
+    <div id="messages" class="room-message-layer" aria-hidden="true"></div>
     <div class="toolbar"><button id="view" type="button">切換第一人稱</button><button id="sound" type="button" aria-pressed="false">♫ 聲音關閉</button></div>
     <div id="bubble" hidden aria-hidden="true"></div>
     <div class="error" id="error" role="alert" hidden></div>
@@ -40,6 +42,15 @@
       </div>
     </div>
   </section>
+  <form class="room-message-form" id="messageForm">
+    <label for="roomMessage">留一句話給姆姆</label>
+    <div class="room-message-field">
+      <input type="text" id="roomMessage" maxlength="160" dir="auto" placeholder="想對姆姆說什麼？">
+      <button type="submit">送出彈幕</button>
+    </div>
+    <small>可用任何語言。彈幕只會在你目前的頁面出現。</small>
+    <small id="messageFeedback" class="message-feedback" role="status"></small>
+  </form>
 </main>
 <script src="assets/three.min.js"></script>
 <script src="assets/portrait.js"></script>
@@ -47,8 +58,10 @@
 <script src="world.js"></script>
 <script src="photo-coat.js"></script>
 <script src="cat.js?v=photo-coat"></script>
-<script src="room.js"></script>
+<script src="room.js?v=messages"></script>
+<script src="messages.js"></script>
 </body>
 </html>
+
 
 

@@ -13,7 +13,7 @@
   const greeting=visited?storyLine.returning:storyLine.first;
   document.title=pet.name+"的小房間";
   byId("name").textContent=byId("tagName").textContent=pet.name;
-  byId("dates").textContent="約 "+pet.ageYears+" 歲 · "+date;
+  byId("dates").textContent=pet.id==="mumu"?pet.ageYears+" 歲 · 2016/09～2026/11":"約 "+pet.ageYears+" 歲 · "+date;
   byId("welcome").textContent=greeting[0];byId("welcomeDetail").textContent=greeting[1];
   byId("portrait").src=pet.portrait;byId("portrait").alt=pet.name+"的照片";
   function fail(message){
@@ -277,6 +277,12 @@
   let ritual=null, outsideHouse=true, closeWas=false, lastBump=-8;
   let lastStatus="", notice="", noticeUntil=0;
   const say=(line,seconds=2.6)=>{notice=line;noticeUntil=time+seconds;};
+  let cheerUntil=0, cheerStart=-10, hop=0;
+  document.addEventListener("mumu:cheer",()=>{
+    cheerUntil=time+20;
+    say("好多留言！"+pet.name+"開心地跳了跳。",3.1);
+    showBubble("♡ ♡",2.6);
+  });
   function switchState(next) {
     if(next!==state){state=next;since=time;}
   }
@@ -417,7 +423,17 @@
       nextMeow=time+T.MathUtils.lerp(...personality.meowEvery,Math.random());
     }
     closeWas=distance<1.14;
-    cat.animate(state,time-since,time,dt,moving);
+    const canCheer=!ritual||(ritual.phase==="travel"&&rootPos.y<.1);
+    if(cheerUntil>time&&canCheer){
+      cheerUntil=0;cheerStart=time;
+      say("好多留言！"+pet.name+"開心地跳了跳。",3.1);
+      showBubble("♡ ♡",2.6);
+    }
+    const cheerAge=time-cheerStart;
+    const cheering=cheerAge<2.25&&canCheer;
+    hop=cheering&&!reduced?Math.max(0,Math.sin(cheerAge*9.2))*.24*(1-cheerAge/2.6):0;
+    const cheerPose=cheering&&(state==="idle"||state==="bump")&&!reduced;
+    cat.animate(cheerPose?"bump":state,cheerPose?cheerAge%1.48:time-since,time,dt,moving);
     const sleeping=state==="house";
     world.catShadow.visible=!sleeping;
     world.catShadow.position.x=rootPos.x;world.catShadow.position.z=rootPos.z;
@@ -449,8 +465,12 @@
       }
     }
     movePlayer(dt);cameraUpdate(dt);updateCat(dt);updateBubble();updateDust(reduced?0:time);
+    rootPos.y+=hop;
     renderer.render(scene,camera);
+    rootPos.y-=hop;
   });
 })();
+
+
 
 
