@@ -250,12 +250,14 @@
     const lampshade=new T.MeshStandardMaterial({color:"#f1c791",emissive:"#d28145",emissiveIntensity:.64,side:T.DoubleSide});
     mesh(lamp,new T.CylinderGeometry(.21,.40,.41,24,1,true),lampshade,0,1.84,0);
     const lampLight=new T.PointLight("#ffc18a",12,5,2);lampLight.position.set(0,1.72,.16);lamp.add(lampLight);
+    const rollSpot=new T.Vector3(1.25,0,-.05);
     return {
       floor,treats,toy,toyHome,toyShadow,catShadow:shade(0,0,1.52,1.18,.097),
       obstacles:[[-3.99,-2.13,-2.39,1.1],[2.04,3.67,-3.32,-1.79],[1.20,1.96,-3.32,-2.55],[2.57,3.27,1.75,2.45],
         [tableX-.92,tableX+.92,tableZ-.56,tableZ+.56],[cabinetX-.825,cabinetX+.825,cabinetZ-.40,cabinetZ+.40],
         [scratchX-.82,scratchX+.82,scratchZ-.405,scratchZ+.405]],
-      spots:{roll:new T.Vector3(1.25,0,-.05), play:new T.Vector3(2.08,0,.96), house:new T.Vector3(2.85,.15,-2.48),
+      // Older cached room scripts still look up the roll location by its previous name.
+      spots:{roll:rollSpot, mat:rollSpot, play:new T.Vector3(2.08,0,.96), house:new T.Vector3(2.85,.15,-2.48),
         door:new T.Vector3(2.85,0,-1.44), sun:new T.Vector3(.26,0,-1.86),
         nap:new T.Vector3(-1.06,0,-.68), bowl:new T.Vector3(2.92,0,1.61),
         sofaFloor:new T.Vector3(-1.94,0,-.67), sofaSeat:new T.Vector3(-2.94,.755,-.67),
